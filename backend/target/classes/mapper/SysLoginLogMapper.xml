@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hospital.payment.mapper.SysLoginLogMapper">
+
+    <resultMap id="BaseResultMap" type="com.hospital.payment.entity.SysLoginLog">
+        <id column="id" property="id"/>
+        <result column="username" property="username"/>
+        <result column="login_ip" property="loginIp"/>
+        <result column="login_location" property="loginLocation"/>
+        <result column="browser" property="browser"/>
+        <result column="os" property="os"/>
+        <result column="status" property="status"/>
+        <result column="message" property="message"/>
+        <result column="login_time" property="loginTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, username, login_ip, login_location, browser, os, status, message, login_time
+    </sql>
+
+    <insert id="insert" parameterType="com.hospital.payment.entity.SysLoginLog" useGeneratedKeys="true" keyProperty="id">
+        insert into sys_login_log (username, login_ip, login_location, browser, os, status, message, login_time)
+        values (#{username}, #{loginIp}, #{loginLocation}, #{browser}, #{os}, #{status}, #{message}, #{loginTime})
+    </insert>
+
+    <select id="selectList" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from sys_login_log
+        <where>
+            <if test="username != null and username != ''">
+                and username like concat('%', #{username}, '%')
+            </if>
+            <if test="status != null">
+                and status = #{status}
+            </if>
+            <if test="beginTime != null">
+                and login_time >= #{beginTime}
+            </if>
+            <if test="endTime != null">
+                and login_time &lt;= #{endTime}
+            </if>
+        </where>
+        order by login_time desc
+    </select>
+
+</mapper>

@@ -1,0 +1,6 @@
+<svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="80" height="80" rx="8" fill="#1890ff"/>
+  <path d="M40 15C40 15 25 25 25 40C25 55 40 65 40 65C40 65 55 55 55 40C55 25 40 15 40 15Z" fill="white"/>
+  <path d="M40 25C40 25 32 30 32 40C32 50 40 55 40 55C40 55 48 50 48 40C48 30 40 25 40 25Z" fill="#1890ff"/>
+  <path d="M40 35L42 39H46L42.5 41.5L44 45L40 42L36 45L37.5 41.5L34 39H38L40 35Z" fill="white"/>
+</svg>

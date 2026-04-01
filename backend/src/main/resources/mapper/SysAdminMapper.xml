@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hospital.payment.mapper.SysAdminMapper">
+
+    <resultMap id="BaseResultMap" type="com.hospital.payment.entity.SysAdmin">
+        <id column="id" property="id"/>
+        <result column="username" property="username"/>
+        <result column="password" property="password"/>
+        <result column="real_name" property="realName"/>
+        <result column="phone" property="phone"/>
+        <result column="email" property="email"/>
+        <result column="status" property="status"/>
+        <result column="login_fail_count" property="loginFailCount"/>
+        <result column="lock_time" property="lockTime"/>
+        <result column="last_login_time" property="lastLoginTime"/>
+        <result column="last_login_ip" property="lastLoginIp"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="create_by" property="createBy"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="remark" property="remark"/>
+        <result column="role" property="role"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, username, password, real_name, phone, email, status, login_fail_count, 
+        lock_time, last_login_time, last_login_ip, create_time, update_time, 
+        create_by, update_by, remark, role
+    </sql>
+
+    <select id="selectByUsername" parameterType="java.lang.String" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from sys_admin
+        where username = #{username}
+    </select>
+
+    <select id="selectById" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from sys_admin
+        where id = #{id}
+    </select>
+
+    <select id="selectByQuery" parameterType="com.hospital.payment.dto.UserQueryRequest" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from sys_admin
+        <where>
+            <if test="username != null and username != ''">
+                and username like concat('%', #{username}, '%')
+            </if>
+            <if test="realName != null and realName != ''">
+                and real_name like concat('%', #{realName}, '%')
+            </if>
+            <if test="status != null">
+                and status = #{status}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <insert id="insert" parameterType="com.hospital.payment.entity.SysAdmin" useGeneratedKeys="true" keyProperty="id">
+        insert into sys_admin (
+            username, password, real_name, phone, email, status, 
+            login_fail_count, create_time, update_time, role
+        ) values (
+            #{username}, #{password}, #{realName}, #{phone}, #{email}, #{status},
+            0, #{createTime}, #{updateTime}, #{role}
+        )
+    </insert>
+
+    <update id="updateById" parameterType="com.hospital.payment.entity.SysAdmin">
+        update sys_admin
+        <set>
+            <if test="password != null">
+                password = #{password},
+            </if>
+            <if test="realName != null">
+                real_name = #{realName},
+            </if>
+            <if test="phone != null">
+                phone = #{phone},
+            </if>
+            <if test="email != null">
+                email = #{email},
+            </if>
+            <if test="status != null">
+                status = #{status},
+            </if>
+            <if test="role != null">
+                role = #{role},
+            </if>
+            update_time = #{updateTime}
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Long">
+        delete from sys_admin where id = #{id}
+    </delete>
+
+    <update id="updateLoginInfo" parameterType="com.hospital.payment.entity.SysAdmin">
+        update sys_admin
+        <set>
+            <if test="lastLoginTime != null">
+                last_login_time = #{lastLoginTime},
+            </if>
+            <if test="lastLoginIp != null">
+                last_login_ip = #{lastLoginIp},
+            </if>
+            <if test="loginFailCount != null">
+                login_fail_count = #{loginFailCount},
+            </if>
+            <if test="lockTime != null">
+                lock_time = #{lockTime},
+            </if>
+            update_time = now()
+        </set>
+        where username = #{username}
+    </update>
+
+    <update id="resetLoginFailCount" parameterType="java.lang.String">
+        update sys_admin
+        set login_fail_count = 0,
+            lock_time = null,
+            update_time = now()
+        where username = #{username}
+    </update>
+
+    <update id="increaseLoginFailCount" parameterType="java.lang.String">
+        update sys_admin
+        set login_fail_count = login_fail_count + 1,
+            update_time = now()
+        where username = #{username}
+    </update>
+
+    <update id="lockAccount">
+        update sys_admin
+        set lock_time = #{lockTime},
+            update_time = now()
+        where username = #{username}
+    </update>
+
+</mapper>

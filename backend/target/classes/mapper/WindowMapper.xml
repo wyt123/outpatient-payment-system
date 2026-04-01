@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hospital.payment.mapper.WindowMapper">
+
+    <resultMap id="BaseResultMap" type="com.hospital.payment.entity.Window">
+        <id column="id" property="id"/>
+        <result column="window_code" property="windowCode"/>
+        <result column="window_name" property="windowName"/>
+        <result column="location" property="location"/>
+        <result column="cashier_ip_address" property="cashierIpAddress"/>
+        <result column="display_ip_address" property="displayIpAddress"/>
+        <result column="online_status" property="onlineStatus"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="create_by" property="createBy"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="remark" property="remark"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, window_code, window_name, location, cashier_ip_address, display_ip_address, online_status, 
+        create_time, update_time, create_by, update_by, remark
+    </sql>
+
+    <select id="selectById" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from `window`
+        where id = #{id}
+    </select>
+
+    <select id="selectByWindowCode" parameterType="java.lang.String" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from `window`
+        where window_code = #{windowCode}
+    </select>
+
+    <select id="selectByCashierIpAddress" parameterType="java.lang.String" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from `window`
+        where cashier_ip_address = #{cashierIpAddress}
+    </select>
+
+    <select id="selectByDisplayIpAddress" parameterType="java.lang.String" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from `window`
+        where display_ip_address = #{displayIpAddress}
+    </select>
+
+    <select id="selectByQuery" parameterType="com.hospital.payment.dto.WindowQueryRequest" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from `window`
+        <where>
+            <if test="windowCode != null and windowCode != ''">
+                and window_code like concat('%', #{windowCode}, '%')
+            </if>
+            <if test="windowName != null and windowName != ''">
+                and window_name like concat('%', #{windowName}, '%')
+            </if>
+            <if test="location != null and location != ''">
+                and location like concat('%', #{location}, '%')
+            </if>
+            <if test="cashierIpAddress != null and cashierIpAddress != ''">
+                and cashier_ip_address like concat('%', #{cashierIpAddress}, '%')
+            </if>
+            <if test="displayIpAddress != null and displayIpAddress != ''">
+                and display_ip_address like concat('%', #{displayIpAddress}, '%')
+            </if>
+            <if test="onlineStatus != null">
+                and online_status = #{onlineStatus}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="countByQuery" parameterType="com.hospital.payment.dto.WindowQueryRequest" resultType="java.lang.Long">
+        select count(*)
+        from `window`
+        <where>
+            <if test="windowCode != null and windowCode != ''">
+                and window_code like concat('%', #{windowCode}, '%')
+            </if>
+            <if test="windowName != null and windowName != ''">
+                and window_name like concat('%', #{windowName}, '%')
+            </if>
+            <if test="location != null and location != ''">
+                and location like concat('%', #{location}, '%')
+            </if>
+            <if test="cashierIpAddress != null and cashierIpAddress != ''">
+                and cashier_ip_address like concat('%', #{cashierIpAddress}, '%')
+            </if>
+            <if test="displayIpAddress != null and displayIpAddress != ''">
+                and display_ip_address like concat('%', #{displayIpAddress}, '%')
+            </if>
+            <if test="onlineStatus != null">
+                and online_status = #{onlineStatus}
+            </if>
+        </where>
+    </select>
+
+    <insert id="insert" parameterType="com.hospital.payment.entity.Window" useGeneratedKeys="true" keyProperty="id">
+        insert into `window` (
+            window_code, window_name, location, cashier_ip_address, display_ip_address, online_status, 
+            create_time, update_time, create_by, update_by, remark
+        ) values (
+            #{windowCode}, #{windowName}, #{location}, #{cashierIpAddress}, #{displayIpAddress}, #{onlineStatus},
+            #{createTime}, #{updateTime}, #{createBy}, #{updateBy}, #{remark}
+        )
+    </insert>
+
+    <update id="updateById" parameterType="com.hospital.payment.entity.Window">
+        update `window`
+        <set>
+            <if test="windowCode != null">
+                window_code = #{windowCode},
+            </if>
+            <if test="windowName != null">
+                window_name = #{windowName},
+            </if>
+            <if test="location != null">
+                location = #{location},
+            </if>
+            <if test="cashierIpAddress != null">
+                cashier_ip_address = #{cashierIpAddress},
+            </if>
+            <if test="displayIpAddress != null">
+                display_ip_address = #{displayIpAddress},
+            </if>
+            <if test="onlineStatus != null">
+                online_status = #{onlineStatus},
+            </if>
+            <if test="updateBy != null">
+                update_by = #{updateBy},
+            </if>
+            <if test="remark != null">
+                remark = #{remark},
+            </if>
+            update_time = now()
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Long">
+        delete from `window` where id = #{id}
+    </delete>
+
+    <select id="selectAllWindows" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from `window`
+        where cashier_ip_address is not null and cashier_ip_address != ''
+        order by id
+    </select>
+
+    <update id="batchUpdateOnlineStatus">
+        update `window`
+        set online_status = #{onlineStatus}, update_time = now()
+        where id = #{windowId}
+    </update>
+
+</mapper>

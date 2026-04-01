@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hospital.payment.mapper.PaymentRefundMapper">
+    
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.hospital.payment.entity.PaymentRefund">
+        <id column="id" property="id" />
+        <result column="cashier_code" property="cashierCode" />
+        <result column="patient_name" property="patientName" />
+        <result column="window_code" property="windowCode" />
+        <result column="type" property="type" />
+        <result column="total_amount" property="totalAmount" />
+        <result column="detail_info" property="detailInfo" />
+        <result column="create_time" property="createTime" />
+        <result column="update_time" property="updateTime" />
+        <result column="create_by" property="createBy" />
+        <result column="update_by" property="updateBy" />
+        <result column="remark" property="remark" />
+        <result column="cashier_ip_address" property="cashierIpAddress" />
+        <result column="display_ip_address" property="displayIpAddress" />
+    </resultMap>
+    
+    <!-- 列名 -->
+    <sql id="Base_Column_List">
+        id, cashier_code, patient_name, window_code, type, total_amount, detail_info, 
+        create_time, update_time, create_by, update_by, remark, cashier_ip_address, display_ip_address
+    </sql>
+    
+    <!-- 根据ID查询缴退费信息 -->
+    <select id="selectById" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from payment_refund
+        where id = #{id}
+    </select>
+    
+    <!-- 根据ID列表查询缴退费信息 -->
+    <select id="selectByIds" parameterType="java.util.List" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from payment_refund
+        where id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        order by create_time desc
+    </select>
+    
+    <!-- 分页查询缴退费信息列表 -->
+    <select id="selectByQuery" parameterType="com.hospital.payment.dto.PaymentRefundQueryRequest" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from payment_refund
+        <where>
+            <if test="windowCode != null and windowCode != ''">
+                and window_code = #{windowCode}
+            </if>
+            <if test="cashierCode != null and cashierCode != ''">
+                and cashier_code = #{cashierCode}
+            </if>
+            <if test="patientName != null and patientName != ''">
+                and patient_name like concat('%', #{patientName}, '%')
+            </if>
+            <if test="startTime != null">
+                and create_time &gt;= #{startTime}
+            </if>
+            <if test="endTime != null">
+                and create_time &lt;= #{endTime}
+            </if>
+            <if test="type != null">
+                and type = #{type}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    
+    <!-- 查询缴退费信息总数 -->
+    <select id="countByQuery" parameterType="com.hospital.payment.dto.PaymentRefundQueryRequest" resultType="java.lang.Long">
+        select count(0) from payment_refund
+        <where>
+            <if test="windowCode != null and windowCode != ''">
+                and window_code = #{windowCode}
+            </if>
+            <if test="cashierCode != null and cashierCode != ''">
+                and cashier_code = #{cashierCode}
+            </if>
+            <if test="patientName != null and patientName != ''">
+                and patient_name like concat('%', #{patientName}, '%')
+            </if>
+            <if test="startTime != null">
+                and create_time &gt;= #{startTime}
+            </if>
+            <if test="endTime != null">
+                and create_time &lt;= #{endTime}
+            </if>
+            <if test="type != null">
+                and type = #{type}
+            </if>
+        </where>
+    </select>
+    
+    <!-- 新增缴退费信息 -->
+    <insert id="insert" parameterType="com.hospital.payment.entity.PaymentRefund" useGeneratedKeys="true" keyProperty="id">
+        insert into payment_refund
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="cashierCode != null">cashier_code,</if>
+            <if test="patientName != null">patient_name,</if>
+            <if test="windowCode != null">window_code,</if>
+            <if test="type != null">type,</if>
+            <if test="totalAmount != null">total_amount,</if>
+            <if test="detailInfo != null">detail_info,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="remark != null">remark,</if>
+            <if test="cashierIpAddress != null">cashier_ip_address,</if>
+            <if test="displayIpAddress != null">display_ip_address,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="cashierCode != null">#{cashierCode},</if>
+            <if test="patientName != null">#{patientName},</if>
+            <if test="windowCode != null">#{windowCode},</if>
+            <if test="type != null">#{type},</if>
+            <if test="totalAmount != null">#{totalAmount},</if>
+            <if test="detailInfo != null">#{detailInfo},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="cashierIpAddress != null">#{cashierIpAddress},</if>
+            <if test="displayIpAddress != null">#{displayIpAddress},</if>
+        </trim>
+    </insert>
+    
+    <!-- 更新缴退费信息 -->
+    <update id="updateById" parameterType="com.hospital.payment.entity.PaymentRefund">
+        update payment_refund
+        <set>
+            <if test="cashierCode != null">cashier_code = #{cashierCode},</if>
+            <if test="patientName != null">patient_name = #{patientName},</if>
+            <if test="windowCode != null">window_code = #{windowCode},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="totalAmount != null">total_amount = #{totalAmount},</if>
+            <if test="detailInfo != null">detail_info = #{detailInfo},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </set>
+        where id = #{id}
+    </update>
+    
+    <!-- 删除缴退费信息 -->
+    <delete id="deleteById" parameterType="java.lang.Long">
+        delete from payment_refund where id = #{id}
+    </delete>
+    
+    <!-- 统计今日指定类型的记录数 -->
+    <select id="countTodayByType" resultType="java.lang.Long">
+        select count(0) from payment_refund
+        where type = #{type}
+        and date(create_time) = curdate()
+    </select>
+    
+    <!-- 统计今日指定类型的总金额 -->
+    <select id="sumTodayAmountByType" resultType="java.math.BigDecimal">
+        select ifnull(sum(total_amount), 0) from payment_refund
+        where type = #{type}
+        and date(create_time) = curdate()
+    </select>
+    
+    <!-- 统计指定日期和类型的记录数 -->
+    <select id="countByDateAndType" resultType="java.lang.Long">
+        select count(0) from payment_refund
+        where type = #{type}
+        and create_time &gt;= #{startTime}
+        and create_time &lt;= #{endTime}
+    </select>
+    
+    <!-- 统计指定日期和类型的总金额 -->
+    <select id="sumAmountByDateAndType" resultType="java.math.BigDecimal">
+        select ifnull(sum(total_amount), 0) from payment_refund
+        where type = #{type}
+        and create_time &gt;= #{startTime}
+        and create_time &lt;= #{endTime}
+    </select>
+    
+    <!-- 获取今日收费员业务统计 -->
+    <select id="getTodayCashierStatistics" resultType="java.util.Map">
+        select 
+            pr.cashier_code as cashierCode,
+            sum(case when pr.type = 2 then 1 else 0 end) as paymentCount,
+            sum(case when pr.type = 2 then pr.total_amount else 0 end) as paymentAmount,
+            sum(case when pr.type = 3 then 1 else 0 end) as refundCount,
+            sum(case when pr.type = 3 then pr.total_amount else 0 end) as refundAmount,
+            coalesce(appointment_count.appointmentCount, 0) as appointmentCount,
+            sum(case when pr.type in (2, 3) then 1 else 0 end) + coalesce(appointment_count.appointmentCount, 0) as totalBusinessCount
+        from 
+            (select distinct cashier_code from payment_refund where date(create_time) = curdate()) pr_all
+            left join payment_refund pr on pr_all.cashier_code = pr.cashier_code and date(pr.create_time) = curdate()
+            left join (
+                select 
+                    cashier_code as cashier_code, 
+                    count(*) as appointmentCount
+                from appointment
+                where date(create_time) = curdate()
+                group by cashier_code
+            ) appointment_count on pr_all.cashier_code = appointment_count.cashier_code
+        group by pr_all.cashier_code, appointment_count.appointmentCount
+        order by totalBusinessCount desc
+    </select>
+    
+    <!-- 获取指定日期的收费员业务统计 -->
+    <select id="getCashierStatisticsByDate" resultType="java.util.Map">
+        select 
+            pr.cashier_code as cashierCode,
+            sum(case when pr.type = 2 then 1 else 0 end) as paymentCount,
+            sum(case when pr.type = 2 then pr.total_amount else 0 end) as paymentAmount,
+            sum(case when pr.type = 3 then 1 else 0 end) as refundCount,
+            sum(case when pr.type = 3 then pr.total_amount else 0 end) as refundAmount,
+            coalesce(appointment_count.appointmentCount, 0) as appointmentCount,
+            sum(case when pr.type in (2, 3) then 1 else 0 end) + coalesce(appointment_count.appointmentCount, 0) as totalBusinessCount
+        from 
+            (select distinct cashier_code from payment_refund where create_time &gt;= #{startTime} and create_time &lt;= #{endTime}) pr_all
+            left join payment_refund pr on pr_all.cashier_code = pr.cashier_code and pr.create_time &gt;= #{startTime} and pr.create_time &lt;= #{endTime}
+            left join (
+                select 
+                    cashier_code as cashier_code, 
+                    count(*) as appointmentCount
+                from appointment
+                where create_time &gt;= #{startTime} and create_time &lt;= #{endTime}
+                group by cashier_code
+            ) appointment_count on pr_all.cashier_code = appointment_count.cashier_code
+        group by pr_all.cashier_code, appointment_count.appointmentCount
+        order by totalBusinessCount desc
+    </select>
+    
+</mapper>

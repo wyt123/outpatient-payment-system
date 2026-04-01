@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hospital.payment.mapper.AppointmentMapper">
+
+    <resultMap id="BaseResultMap" type="com.hospital.payment.entity.Appointment">
+        <id column="id" property="id" />
+        <result column="cashier_code" property="cashierCode" />
+        <result column="patient_name" property="patientName" />
+        <result column="window_code" property="windowCode" />
+        <result column="appointment_time" property="appointmentTime" />
+        <result column="detail_info" property="detailInfo" />
+        <result column="create_time" property="createTime" />
+        <result column="update_time" property="updateTime" />
+        <result column="create_by" property="createBy" />
+        <result column="update_by" property="updateBy" />
+        <result column="remark" property="remark" />
+        <result column="cashier_ip_address" property="cashierIpAddress" />
+        <result column="display_ip_address" property="displayIpAddress" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, cashier_code, patient_name, window_code, appointment_time, detail_info, 
+        create_time, update_time, create_by, update_by, remark, cashier_ip_address, display_ip_address
+    </sql>
+
+    <select id="selectByPage" resultMap="BaseResultMap">
+        SELECT 
+        <include refid="Base_Column_List" />
+        FROM appointment
+        <where>
+            <if test="startTime != null">
+                AND appointment_time >= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND appointment_time &lt;= #{endTime}
+            </if>
+            <if test="windowCode != null and windowCode != ''">
+                AND window_code = #{windowCode}
+            </if>
+            <if test="cashierCode != null and cashierCode != ''">
+                AND cashier_code = #{cashierCode}
+            </if>
+            <if test="patientName != null and patientName != ''">
+                AND patient_name LIKE CONCAT('%', #{patientName}, '%')
+            </if>
+        </where>
+        ORDER BY ${orderBy} ${orderDirection}
+    </select>
+
+    <select id="selectCount" resultType="long">
+        SELECT COUNT(1) FROM appointment
+        <where>
+            <if test="startTime != null">
+                AND appointment_time >= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND appointment_time &lt;= #{endTime}
+            </if>
+            <if test="windowCode != null and windowCode != ''">
+                AND window_code = #{windowCode}
+            </if>
+            <if test="cashierCode != null and cashierCode != ''">
+                AND cashier_code = #{cashierCode}
+            </if>
+            <if test="patientName != null and patientName != ''">
+                AND patient_name LIKE CONCAT('%', #{patientName}, '%')
+            </if>
+        </where>
+    </select>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT 
+        <include refid="Base_Column_List" />
+        FROM appointment
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectByIds" resultMap="BaseResultMap">
+        SELECT 
+        <include refid="Base_Column_List" />
+        FROM appointment
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        ORDER BY appointment_time DESC
+    </select>
+
+    <insert id="insert" parameterType="com.hospital.payment.entity.Appointment" useGeneratedKeys="true" keyProperty="id">
+        insert into appointment
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="cashierCode != null">cashier_code,</if>
+            <if test="patientName != null">patient_name,</if>
+            <if test="windowCode != null">window_code,</if>
+            <if test="appointmentTime != null">appointment_time,</if>
+            <if test="detailInfo != null">detail_info,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="remark != null">remark,</if>
+            <if test="cashierIpAddress != null">cashier_ip_address,</if>
+            <if test="displayIpAddress != null">display_ip_address,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="cashierCode != null">#{cashierCode},</if>
+            <if test="patientName != null">#{patientName},</if>
+            <if test="windowCode != null">#{windowCode},</if>
+            <if test="appointmentTime != null">#{appointmentTime},</if>
+            <if test="detailInfo != null">#{detailInfo},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="cashierIpAddress != null">#{cashierIpAddress},</if>
+            <if test="displayIpAddress != null">#{displayIpAddress},</if>
+        </trim>
+    </insert>
+    
+    <!-- 统计今日预约检测数量 -->
+    <select id="countTodayAppointments" resultType="java.lang.Long">
+        select count(0) from appointment
+        where date(create_time) = curdate()
+    </select>
+    
+    <!-- 统计指定日期的预约检测数量 -->
+    <select id="countAppointmentsByDate" resultType="java.lang.Long">
+        select count(0) from appointment
+        where create_time &gt;= #{startTime}
+        and create_time &lt;= #{endTime}
+    </select>
+
+</mapper>

@@ -1,0 +1,73 @@
+# 开发环境配置文件
+# 使用相对路径存储日志，方便开发调试
+
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: payment-system
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/payment_system?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false
+    username: root
+    password: root
+  redis:
+    host: localhost
+    port: 6379
+    password: 
+    database: 0
+    timeout: 10000ms
+    lettuce:
+      pool:
+        max-active: 8
+        max-wait: -1ms
+        max-idle: 8
+        min-idle: 0
+
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.hospital.payment.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+pagehelper:
+  helper-dialect: mysql
+  reasonable: true
+  support-methods-arguments: true
+  params: count=countSql
+
+logging:
+  level:
+    com.hospital.payment: debug
+    org.springframework.security: debug
+  file:
+    name: logs/application.log
+    max-size: 100MB
+    max-history: 30
+
+jwt:
+  secret: hospitalPaymentSystemSecretKey2023ForHS512AlgorithmWithMinimum512BitsLengthRequirement
+  expiration: 86400000  # 24小时
+
+login:
+  max-retry: 5  # 最大登录失败次数
+  lock-time: 1800000  # 账户锁定时间（毫秒），30分钟
+  limit-count: 10  # 登录请求限制次数
+  limit-time: 60  # 登录请求限制时间（秒）
+
+display:
+  port: 8080  # 显示屏设备端口号
+
+message:
+  log:
+    dir: logs  # 开发环境使用相对路径
+
+window:
+  check:
+    timeout: 3000  # ping超时时间（毫秒）
+    retry-count: 2  # ping重试次数
+    retry-interval: 1000  # ping重试间隔（毫秒）
